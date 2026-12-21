@@ -214,9 +214,11 @@ export class RedBlackTree {
      * @returns {Boolean} a boolean representing if the node was deleted or not
      */
     delete(key) {
+        // find target node
         const targetNode = this.#findNode(key);
         if (!targetNode) return false;
         
+        // find successor node (the node that will replace the target node)
         let successor = targetNode.right;
         while (successor) {
             const left = successor.left;
@@ -227,32 +229,48 @@ export class RedBlackTree {
             }
         }
 
-        const isSuccessorRed = successor.isRed;
+        // Important state
+        let isSuccessorRed;
         let successorParent;
         let successorWasLeftChild = false;
+
+        // handle case where the node that will replace the target node is itself
         if (!successor) {
             successor = targetNode;
-
+            isSuccessorRed = successor.isRed;
             successorParent = successor.parent;
-            if (!successorParent) this.#root = successor.left;
-            else if (successorParent.left === successor) {
+            if (!successorParent) {
+                this.#root = successor.left;
+                if (this.#root) this.#root.parent = null;
+            } else if (successorParent.left === successor) {
                 successorWasLeftChild = true;
                 successorParent.setLeft(successor.left);
             } else {
                 successorParent.setRight(successor.left);
             }
+
+        // handle case where the node that will replace the target node is distinct from the target node
         } else {
+            isSuccessorRed = successor.isRed;
             successorParent = successor.parent;
+
+            // link the children of the target node to the successor node
             successor.setLeft(targetNode.left);
             if (successorParent !== targetNode) {
-                successor.setRight(targetNode.right);   
-            } else {
                 successorWasLeftChild = true;
+                successorParent.setLeft(successor.right);
+                successor.setRight(targetNode.right);
+            } else {
+                successorParent = successor;
             }
+
+            // make the successor node inherit the color of the target node
             successor.isRed = targetNode.isRed;
 
+            // link the parent of the target node to the successor node
             if (!targetNode.parent) {
                 this.#root = successor;
+                if (this.#root) this.#root.parent = null;
             } else if (targetNode.parent.left === targetNode) {
                 targetNode.parent.setLeft(successor);
             } else {
@@ -261,7 +279,7 @@ export class RedBlackTree {
         }
 
         // fix violations
-        this.#fixDeletionViolations(successorParent, successorWasLeftChild, isSuccessorRed);
+        if (!isSuccessorRed) this.#fixDeletionViolations(successorParent, successorWasLeftChild);
         return true;
     }
 }
