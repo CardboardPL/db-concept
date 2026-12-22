@@ -125,10 +125,35 @@ export class RedBlackTree {
      * @param {boolean} isLeftChild - determines whether the deleted node is the left child of its parent or not
      * @param {boolean} isRed - determines whether the deleted node is red or black
      */
-    #fixDeletionViolations(successorParent, successorWasLeftChild, isSuccessorRed) {
-        if (isSuccessorRed) return;
+    #fixDeletionViolations(successorParent, successorWasLeftChild) {
+        if (successorParent) {
+            if (successorWasLeftChild) {
+                const left = successorParent.left;
 
-        // add rest of the code
+                if (!left) {
+
+                } else if (!left.isRed) {
+
+                }  else {
+                    left.isRed = false;
+                }
+
+            } else {
+                const right = successorParent.right;
+
+                if (!right) {
+
+                } else if (!right.isRed) {
+
+                } else {
+                    right.isRed = false;
+                }
+            }
+        } else {
+            if (!this.#root) return;
+
+            // additional code
+        }
     }
 
     /**
